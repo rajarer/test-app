@@ -1,102 +1,170 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-  <meta name="theme-color" content="#1f2a44">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="カウンター">
-  <title>カウンター</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    html, body { height: 100%; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
-      background: #1f2a44;
-      color: #f4f1ea;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
-      user-select: none;
-      -webkit-user-select: none;
-    }
-    h1 { font-size: 18px; font-weight: 600; letter-spacing: 0.1em; opacity: 0.7; }
-    #count {
-      font-size: clamp(96px, 32vw, 180px);
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      line-height: 1;
-      transition: transform 0.08s ease;
-    }
-    #count.bump { transform: scale(1.08); }
-    .controls { width: 100%; max-width: 420px; display: grid; gap: 12px; }
-    .row { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
-    button {
-      border: none;
-      border-radius: 20px;
-      font-size: 28px;
-      font-weight: 700;
-      color: #1f2a44;
-      cursor: pointer;
-      transition: transform 0.06s ease, filter 0.06s ease;
-    }
-    button:active { transform: scale(0.96); filter: brightness(0.9); }
-    #minus { background: #c9d2e3; height: 120px; }
-    #plus  { background: #f2b544; height: 120px; font-size: 40px; }
-    #reset {
-      background: transparent;
-      color: #f4f1ea;
-      border: 2px solid rgba(244, 241, 234, 0.35);
-      font-size: 16px;
-      height: 52px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X 月別出現数</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #ffffff; --text: #1c1c1c; --muted: #6b6b6b;
+    --line: #e3e3df; --accent: #2f6fbf;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141414; --card: #1e1e1e; --text: #eaeaea; --muted: #9a9a9a; --line: #333; --accent: #6aa3e8; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+    line-height: 1.6;
+  }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .meta { color: var(--muted); font-size: .9rem; margin: 0 0 20px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .stat .label { color: var(--muted); font-size: .8rem; }
+  .stat .value { font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 20px; }
+  .chart-wrap { position: relative; height: 360px; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  button, a.btn {
+    font: inherit; font-size: .9rem; padding: 6px 12px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; text-decoration: none;
+  }
+  button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 500; font-size: .85rem; }
+  .empty { color: var(--muted); padding: 32px 8px; text-align: center; }
+  .note { color: var(--muted); font-size: .8rem; }
+</style>
 </head>
 <body>
-  <h1>カウンター</h1>
-  <div id="count">0</div>
-  <div class="controls">
-    <div class="row">
-      <button id="minus" aria-label="1減らす">−</button>
-      <button id="plus" aria-label="1増やす">＋</button>
-    </div>
-    <button id="reset">リセット</button>
+<main>
+  <h1 id="title">X 月別出現数</h1>
+  <p class="meta" id="meta">読み込み中…</p>
+
+  <div class="stats" id="stats" hidden>
+    <div class="stat"><div class="label">合計</div><div class="value" id="s-total">-</div></div>
+    <div class="stat"><div class="label">月平均</div><div class="value" id="s-avg">-</div></div>
+    <div class="stat"><div class="label">最多の月</div><div class="value" id="s-max">-</div></div>
+    <div class="stat"><div class="label">直近の月</div><div class="value" id="s-last">-</div></div>
   </div>
 
-  <script>
-    const KEY = "counter-value";
-    const countEl = document.getElementById("count");
-    let count = 0;
+  <div class="card">
+    <div class="toolbar" id="toolbar" hidden>
+      <button data-range="12" aria-pressed="false">直近12か月</button>
+      <button data-range="36" aria-pressed="false">直近3年</button>
+      <button data-range="all" aria-pressed="true">全期間</button>
+      <a class="btn" href="data/monthly.csv" download>CSVをダウンロード</a>
+    </div>
+    <div class="chart-wrap"><canvas id="chart"></canvas></div>
+    <div class="empty" id="empty" hidden></div>
+  </div>
 
-    // 前回の数を読み込む(保存できない環境でも動くように try/catch)
-    try {
-      const saved = parseInt(localStorage.getItem(KEY), 10);
-      if (!isNaN(saved)) count = saved;
-    } catch (e) {}
+  <div class="card" id="table-card" hidden>
+    <table>
+      <thead><tr><th>月</th><th>投稿数</th><th>前月比</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
 
-    function render() {
-      countEl.textContent = count;
-      countEl.classList.remove("bump");
-      void countEl.offsetWidth; // アニメーションをやり直すため
-      countEl.classList.add("bump");
-      setTimeout(() => countEl.classList.remove("bump"), 80);
-      try { localStorage.setItem(KEY, String(count)); } catch (e) {}
+  <p class="note">データ: X API v2 (tweets/counts/all)。月の区切りはUTC基準。GitHub Actions で毎月自動更新。</p>
+</main>
+
+<script>
+const fmt = n => n.toLocaleString("ja-JP");
+let chart, months = [];
+
+function showEmpty(msg) {
+  document.getElementById("meta").textContent = "";
+  document.querySelector(".chart-wrap").hidden = true;
+  const e = document.getElementById("empty");
+  e.hidden = false;
+  e.textContent = msg;
+}
+
+function render(range) {
+  const list = range === "all" ? months : months.slice(-Number(range));
+  const css = getComputedStyle(document.documentElement);
+  const accent = css.getPropertyValue("--accent").trim();
+  const muted = css.getPropertyValue("--muted").trim();
+  const line = css.getPropertyValue("--line").trim();
+
+  const cfg = {
+    type: "bar",
+    data: {
+      labels: list.map(m => m.month),
+      datasets: [{ label: "投稿数", data: list.map(m => m.count), backgroundColor: accent, borderRadius: 2 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => fmt(c.parsed.y) + " 件" } }
+      },
+      scales: {
+        x: { ticks: { color: muted, maxRotation: 0, autoSkip: true, maxTicksLimit: 12 }, grid: { display: false } },
+        y: { beginAtZero: true, ticks: { color: muted, callback: v => fmt(v) }, grid: { color: line } }
+      }
     }
+  };
+  if (chart) chart.destroy();
+  chart = new Chart(document.getElementById("chart"), cfg);
 
-    function vibrate() {
-      if (navigator.vibrate) navigator.vibrate(10); // Androidのみ軽く振動
+  document.querySelectorAll("[data-range]").forEach(b =>
+    b.setAttribute("aria-pressed", String(b.dataset.range === String(range))));
+}
+
+function renderTable() {
+  const tbody = document.getElementById("tbody");
+  tbody.innerHTML = "";
+  [...months].reverse().forEach((m, i, arr) => {
+    const prev = arr[i + 1];
+    let diff = "-";
+    if (prev && prev.count > 0) {
+      const p = (m.count - prev.count) / prev.count * 100;
+      diff = (p >= 0 ? "+" : "") + p.toFixed(1) + "%";
     }
-
-    document.getElementById("plus").addEventListener("click", () => { count++; vibrate(); render(); });
-    document.getElementById("minus").addEventListener("click", () => { count--; vibrate(); render(); });
-    document.getElementById("reset").addEventListener("click", () => {
-      if (count === 0 || confirm("0に戻しますか？")) { count = 0; render(); }
+    const tr = document.createElement("tr");
+    [m.month, fmt(m.count), diff].forEach(t => {
+      const td = document.createElement("td"); td.textContent = t; tr.appendChild(td);
     });
+    tbody.appendChild(tr);
+  });
+}
 
-    countEl.textContent = count;
-  </script>
+fetch("data/monthly.json", { cache: "no-store" })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(d => {
+    months = d.months || [];
+    if (!months.length) { showEmpty("データがありません。Actions タブからワークフローを実行してください。"); return; }
+
+    document.getElementById("title").textContent = `「${d.query}」の月別出現数`;
+    document.title = `「${d.query}」の月別出現数`;
+    const upd = new Date(d.updated_at).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" });
+    document.getElementById("meta").textContent = `${months[0].month} 〜 ${months[months.length - 1].month} ・ 最終更新 ${upd}`;
+
+    const total = months.reduce((a, m) => a + m.count, 0);
+    const max = months.reduce((a, m) => m.count > a.count ? m : a, months[0]);
+    const last = months[months.length - 1];
+    document.getElementById("s-total").textContent = fmt(total);
+    document.getElementById("s-avg").textContent = fmt(Math.round(total / months.length));
+    document.getElementById("s-max").textContent = `${max.month}`;
+    document.getElementById("s-max").title = fmt(max.count) + " 件";
+    document.getElementById("s-last").textContent = fmt(last.count);
+    document.getElementById("stats").hidden = false;
+    document.getElementById("toolbar").hidden = false;
+    document.getElementById("table-card").hidden = false;
+
+    document.querySelectorAll("[data-range]").forEach(b => b.addEventListener("click", () => render(b.dataset.range)));
+    render("all");
+    renderTable();
+  })
+  .catch(() => showEmpty("まだデータがありません。リポジトリの Actions タブから「月別件数を更新」を実行してください。"));
+</script>
 </body>
 </html>
