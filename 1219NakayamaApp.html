@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F5132">
+<title>中山競馬 12/19 予想</title>
+<meta name="claude:search" content="中山競馬12月19日の8R〜12Rの予想を見るスマホ向けアプリ。次のレースまでの残り時間、各レースの◎○▲△の予想と買い目、全頭一覧に自分の印を付けて保存できる。緑と白の大きな文字のカード表示。競馬予想、出馬表、レース一覧。">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F4F3EE;color:#16181A;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:480px;margin:0 auto;padding:16px 16px 40px;display:flex;flex-direction:column;gap:16px}
+.muted{color:#4A4F55}
+.top{display:flex;justify-content:space-between;align-items:flex-end}
+.clock{font-size:48px;font-weight:900;line-height:1;letter-spacing:1px}
+.wx{background:#fff;border-radius:12px;padding:8px 12px;text-align:right;min-width:112px}
+.wx .t{font-size:22px;font-weight:700}
+.next{background:#0F5132;color:#fff;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.next .big{font-size:44px;font-weight:900;line-height:1}
+.btn{display:flex;justify-content:center;align-items:center;min-height:52px;border-radius:12px;font-size:17px;font-weight:700;border:0;width:100%}
+.btn.white{background:#fff;color:#0F5132}
+.btn.green{background:#0F5132;color:#fff}
+.btn.outline{background:#fff;color:#0F5132;border:2px solid #0F5132}
+.btn.dash{background:transparent;border:2px dashed #9A968B;color:#4A4F55}
+.h2{font-size:17px;font-weight:700}
+.card{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:14px;border:3px solid transparent}
+.card.now{border-color:#0F5132}
+.card.done{opacity:.55}
+.rn{width:52px;height:52px;border-radius:26px;background:#E6E4DC;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;flex-shrink:0}
+.card.now .rn{background:#0F5132;color:#fff}
+.g3{background:#C2410C;color:#fff;font-weight:700;font-size:12px;border-radius:4px;padding:0 6px;margin-left:4px}
+.hon{color:#C2410C;font-weight:900}
+.panel{background:#fff;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #E6E4DC}
+.row:last-child{border-bottom:0}
+.mk{width:36px;text-align:center;font-weight:900;font-size:30px;flex-shrink:0}
+.ub{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;flex-shrink:0}
+.nm{font-size:19px;font-weight:700}
+.sub{font-size:14px;color:#4A4F55}
+.full .row{padding:8px 0;width:100%;background:none;border:0;border-bottom:1px solid #E6E4DC;text-align:left;color:inherit}
+.full .mk{font-size:24px;width:32px;height:44px;line-height:44px;border-radius:8px;background:#F4F3EE}
+.full .nm{font-size:17px}
+.note{font-size:13px;color:#4A4F55;line-height:1.6}
+.back{display:flex;align-items:center;gap:4px;min-height:44px;font-size:16px;font-weight:700;color:#0F5132;background:none;border:0;padding:0}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+// ===== データ（2026/12/19 5回中山5日目、デイリースポーツ馬三郎の出馬表より） =====
+// 印: 新聞の印 / sp: スピード指数（null=データなし）
+const RACES = [
+ {no:8, time:"13:55", name:"3歳以上1勝クラス", cond:"3歳以上1勝クラス", course:"ダ1200m", horses:[
+  [1,1,"パシーヴ","石橋",58,"",401],
+  [1,2,"シスター","横山和",56,"",384],
+  [2,3,"エルムラント","荻野極",58,"○",406],
+  [2,4,"ハニーオーケストラ","永野",55,"",310],
+  [3,5,"ヴェネチアンキング","丹内",57,"",327],
+  [3,6,"ブーケドリス","三浦",55,"◎",418],
+  [4,7,"ステラノヴァ","横山武",58,"△",414],
+  [4,8,"ガールネクストドア","嶋田",56,"",315],
+  [5,9,"マイネルステラート","矢野貴",58,"",null],
+  [5,10,"アースミューズ","横山典",56,"",384],
+  [6,11,"フロウアンドライム","杉原",58,"",207],
+  [6,12,"ショーモッシュ","小林美",56,"",289],
+  [7,13,"マーガレットクレア","武豊",55,"△",417],
+  [7,14,"ネクストブレイク","武藤",58,"",null],
+  [8,15,"パープルガーネット","プーシャン",55,"▲",null],
+  [8,16,"チケットトゥヘブン","佐藤",55,"△",409]]},
+ {no:9, time:"14:30", name:"ひいらぎ賞", cond:"2歳1勝クラス", course:"芝1600m", horses:[
+  [1,1,"アヴィアトーレ","津村",56,"",320],
+  [2,2,"モンビスキュイ","矢野貴",55,"",313],
+  [3,3,"トゥザファイナル","M.デムーロ",56,"",null],
+  [4,4,"フィリオソラーレ","ルメール",56,"◎",386],
+  [5,5,"レッドシーカー","マーカンド",56,"▲",320],
+  [6,6,"ラードンチェイス","武豊",56,"○",339],
+  [7,7,"サトノフルーク","西村淳",56,"△",389],
+  [8,8,"スパリエーラ","横山和",55,"△",313]]},
+ {no:10, time:"15:05", name:"香取特別", cond:"3歳以上2勝クラス", course:"ダ2400m", horses:[
+  [1,1,"シャローファースト","横山和",56,"○",496],
+  [2,2,"エンマ","石橋",58,"",426],
+  [3,3,"エーデル","丹内",56,"",451],
+  [4,4,"トクシースタローン","M.デムーロ",58,"▲",410],
+  [5,5,"リラゲイル","木幡巧",58,"",409],
+  [6,6,"ジェーケーボンバー","永野",58,"",391],
+  [7,7,"タケルムサシ","岩田康",56,"◎",505],
+  [8,8,"スカイドゥエラー","田口",58,"",446],
+  [8,9,"ホークライト","佐々木",58,"△",417]]},
+ {no:11, time:"15:45", name:"ターコイズS", cond:"3歳以上オープン・ハンデ", course:"芝1600m", g3:true, horses:[
+  [1,1,"ミアネーロ","マーカンド",55,"△",529],
+  [1,2,"エリカエクスプレス","武豊",56,"△",561],
+  [2,3,"ワイドラトゥール","荻野極",55,"",532],
+  [2,4,"タイセイボーグ","西村淳",54,"▲",491],
+  [3,5,"ランフォーヴァウ","石川",54,"",514],
+  [3,6,"リラボニート","丹内",54,"",529],
+  [4,7,"サキドリトッケン","永野",51,"",342],
+  [4,8,"セフィロ","三浦",55,"",574],
+  [5,9,"ナムラコスモス","田口",53,"",513],
+  [5,10,"マピュース","戸崎",55,"",527],
+  [6,11,"ウイントワイライト","横山典",53,"",514],
+  [6,12,"ジョイフルニュース","ルメール",55,"◎",514],
+  [7,13,"ドロップオブライト","岩田康",56.5,"",497],
+  [7,14,"マスターソアラ","大野",54,"○",510],
+  [8,15,"ワタシマツワ","小林美",53,"",513],
+  [8,16,"ルージュソリテール","横山武",54,"△",541]]},
+ {no:12, time:"16:20", name:"3歳以上2勝クラス", cond:"3歳以上2勝クラス", course:"ダ1200m", horses:[
+  [1,1,"モリノレッドスター","小林美",54,"",450],
+  [1,2,"メッエフアパラ","大野",58,"",418],
+  [2,3,"エコロシード","ルメール",57,"◎",544],
+  [2,4,"サザンウォリアー","佐藤",54,"",325],
+  [3,5,"キャッチアシーフ","マーカンド",57,"▲",432],
+  [3,6,"オオナミコナミ","プーシャン",56,"",null],
+  [4,7,"タイセイディアマン","田口",58,"○",506],
+  [4,8,"アルジェンタージョ","永野",56,"",489],
+  [5,9,"チャロ","菅原明",58,"△",261],
+  [5,10,"エンプレスフレーム","矢野貴",56,"",404],
+  [6,11,"タッカージーティー","横山典",56,"",466],
+  [6,12,"ドナカルナバル","江田照",56,"",383],
+  [7,13,"ビップムーラン","戸崎",55,"△",431],
+  [7,14,"ニシノクードクール","武藤",56,"",347],
+  [8,15,"フィールマイプラン","横山武",57,"△",428],
+  [8,16,"アリエスキング","西村淳",58,"",469]]}
+];
+const RACE_ID = n => "2026060505" + String(n).padStart(2,"0");
+const TOP_JOCKEYS = ["ルメール","M.デムーロ","武豊","戸崎","横山武","マーカンド","川田"];
+const WAKU = {1:["#FFFFFF","#16181A",true],2:["#16181A","#FFFFFF"],3:["#DC2626","#FFFFFF"],4:["#1D4ED8","#FFFFFF"],5:["#FACC15","#16181A"],6:["#15803D","#FFFFFF"],7:["#F97316","#16181A"],8:["#F9A8D4","#16181A"]};
+const MARK_COLOR = {"◎":"#C2410C","○":"#1D4ED8","▲":"#16181A","△":"#4A4F55","×":"#4A4F55"};
+const PAPER_PT = {"◎":4,"○":3,"▲":2,"△":1};
+
+// ===== 予想ロジック: 指数(0〜6点) + 新聞の印(0〜4点) + 騎手(0〜1点) =====
+RACES.forEach(r => {
+  const sps = r.horses.map(h => h[6]).filter(v => v != null);
+  const mn = Math.min(...sps), mx = Math.max(...sps);
+  const med = sps.slice().sort((a,b)=>a-b)[Math.floor(sps.length/2)];
+  r.list = r.horses.map(h => {
+    const sp = h[6] ?? med;
+    const spPt = mx > mn ? (sp - mn) / (mx - mn) * 6 : 3;
+    const score = spPt + (PAPER_PT[h[5]] || 0) + (TOP_JOCKEYS.includes(h[3]) ? 1 : 0);
+    return {waku:h[0], ban:h[1], name:h[2], jockey:h[3], kin:h[4], paper:h[5], sp:h[6], score};
+  });
+  const ranked = r.list.slice().sort((a,b) => b.score - a.score);
+  const spRank = r.list.filter(x=>x.sp!=null).sort((a,b)=>b.sp-a.sp).map(x=>x.ban);
+  ["◎","○","▲","△","△"].forEach((m,i) => { ranked[i].ai = m; });
+  ranked.forEach(x => {
+    const why = [];
+    const k = spRank.indexOf(x.ban);
+    if (k >= 0 && k < 4) why.push("指数" + (k+1) + "位");
+    if (x.paper) why.push("新聞" + x.paper);
+    if (TOP_JOCKEYS.includes(x.jockey)) why.push("騎手◎");
+    x.why = why.join("・") || "総合点";
+  });
+  r.ranked = ranked;
+  const gap = ranked[0].score - ranked[1].score;
+  r.conf = gap >= 2.5 ? 5 : gap >= 1.8 ? 4 : gap >= 1 ? 3 : gap >= 0.5 ? 2 : 1;
+});
+
+// ===== 自分の印（スマホに保存） =====
+const MY_CYCLE = ["","◎","○","▲","△","×"];
+function loadMy(){ try { return JSON.parse(localStorage.getItem("nakayama1219") || "{}"); } catch(e) { return {}; } }
+function saveMy(m){ try { localStorage.setItem("nakayama1219", JSON.stringify(m)); } catch(e) {} }
+let MY = loadMy();
+
+// ===== 時刻 =====
+function postDate(r){ const [h,m] = r.time.split(":").map(Number); const d = new Date(); d.setHours(h,m,0,0); return d; }
+function minsLeft(r){ return Math.ceil((postDate(r) - Date.now()) / 60000); }
+function fmtLeft(min){ if (min >= 60) return Math.floor(min/60) + "時間" + (min%60) + "分"; return min + "分"; }
+function pad(n){ return String(n).padStart(2,"0"); }
+
+// ===== 天気（Open-Meteo、中山競馬場付近） =====
+let WX = null, WX_FAIL = false;
+const WX_CODE = c => c===0?"快晴":c<=2?"晴れ":c===3?"くもり":c<=48?"霧":c<=57?"霧雨":c<=67?"雨":c<=77?"雪":c<=82?"にわか雨":c<=86?"にわか雪":"雷雨";
+async function loadWx(){
+  try {
+    const u = "https://api.open-meteo.com/v1/forecast?latitude=35.7253&longitude=139.9614&current=temperature_2m,weather_code,wind_speed_10m,precipitation&wind_speed_unit=ms&timezone=Asia%2FTokyo";
+    const j = await (await fetch(u)).json();
+    WX = {t:Math.round(j.current.temperature_2m), w:WX_CODE(j.current.weather_code), wind:Math.round(j.current.wind_speed_10m), rain:j.current.precipitation, at:j.current.time.slice(11,16)};
+  } catch(e) { WX_FAIL = !WX; }
+  render();
+}
+
+// ===== 画面 =====
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function ub(x){ const [bg,fg,border] = WAKU[x.waku]; return `<div class="ub" style="background:${bg};color:${fg};${border?"border:2px solid #16181A;":""}">${x.ban}</div>`; }
+function honmei(r){
+  const my = MY[r.no] || {};
+  const myHon = r.list.find(x => my[x.ban] === "◎");
+  if (myHon) return `<span class="hon">◎</span> ${myHon.ban} ${esc(myHon.name)} <span class="sub">(自分)</span>`;
+  return `<span class="hon">◎</span> ${r.ranked[0].ban} ${esc(r.ranked[0].name)}`;
+}
+
+function home(){
+  const now = new Date();
+  const upcoming = RACES.filter(r => minsLeft(r) > 0);
+  const done = RACES.filter(r => minsLeft(r) <= 0);
+  const next = upcoming[0];
+  let h = `<div class="top"><div><div class="muted" style="font-size:15px;font-weight:700">中山競馬 12/19（土）</div>
+    <div class="clock">${pad(now.getHours())}:${pad(now.getMinutes())}</div></div>
+    <div class="wx"><div class="muted" style="font-size:13px">中山の天気</div>`;
+  h += WX ? `<div class="t">${esc(WX.w)} ${WX.t}℃</div><div class="muted" style="font-size:12px">風${WX.wind}m ・ ${WX.at}更新</div>`
+          : `<div class="t">--℃</div><div class="muted" style="font-size:12px">${WX_FAIL?"取得できません":"取得中…"}</div>`;
+  h += `</div></div>`;
+  if (next) {
+    const m = minsLeft(next);
+    h += `<div class="next"><div style="font-size:15px;font-weight:700;opacity:.9">次のレース</div>
+      <div style="display:flex;align-items:baseline;gap:10px"><div style="font-size:30px;font-weight:900">${next.no}R</div><div style="font-size:24px;font-weight:700">${esc(next.name)}</div></div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end"><div style="font-size:17px">${next.time} 発走</div>
+      <div style="display:flex;align-items:baseline;gap:4px"><span style="font-size:17px">あと</span>${m>=60?`<span class="big" style="font-size:36px">${fmtLeft(m)}</span>`:`<span class="big">${m}</span><span style="font-size:17px">分</span>`}</div></div>
+      <a class="btn white" href="#r${next.no}">予想を見る</a></div>`;
+  } else {
+    h += `<div class="next"><div style="font-size:22px;font-weight:700">本日のレースは終了しました</div></div>`;
+  }
+  h += `<div class="h2" style="padding-top:4px">8R以降のレース</div><div style="display:flex;flex-direction:column;gap:10px">`;
+  [...upcoming, ...done].forEach(r => {
+    const isNow = next && r.no === next.no, isDone = minsLeft(r) <= 0;
+    h += `<a class="card${isNow?" now":""}${isDone?" done":""}" href="#r${r.no}"><div class="rn">${r.no}R</div>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+      <div class="sub">${r.time} ・ ${r.course} ・ ${r.list.length}頭${r.g3?'<span class="g3">G3</span>':""}${isDone?" ・ 発走済み":""}</div>
+      <div style="font-size:19px;font-weight:700">${esc(r.name)}</div>
+      <div style="font-size:15px">${honmei(r)}</div></div>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4A4F55" stroke-width="2.5" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>`;
+  });
+  h += `</div><div class="note" style="text-align:center">発走時刻を過ぎたレースは下に移動します</div>`;
+  return h;
+}
+
+let showAll = false;
+function race(no){
+  const r = RACES.find(x => x.no === no);
+  if (!r) return home();
+  const m = minsLeft(r);
+  const my = MY[r.no] || {};
+  let h = `<div style="display:flex;justify-content:space-between;align-items:center">
+    <button class="back" onclick="location.hash=''"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F5132" stroke-width="2.5" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>レース一覧</button>
+    <div class="muted" style="font-size:15px">${m>0?`あと <span style="font-size:22px;font-weight:900;color:#16181A">${fmtLeft(m)}</span>`:`<span style="font-size:18px;font-weight:700">発走済み</span>`}</div></div>
+    <div style="display:flex;flex-direction:column;gap:4px">
+    <div style="font-size:18px;font-weight:900;color:#0F5132">${r.no}R ・ ${r.time}発走${r.g3?'<span class="g3" style="font-size:13px">G3</span>':""}</div>
+    <h1 style="margin:0;font-size:30px;font-weight:900;line-height:1.25">${esc(r.name)}</h1>
+    <div class="sub" style="font-size:15px">${r.course} ・ ${r.list.length}頭 ・ ${esc(r.cond)}</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <a class="btn green" target="_blank" rel="noopener" href="https://race.netkeiba.com/odds/index.html?race_id=${RACE_ID(r.no)}">オッズ</a>
+    <a class="btn outline" target="_blank" rel="noopener" href="https://race.netkeiba.com/race/shutuba.html?race_id=${RACE_ID(r.no)}">馬体重・出馬表</a></div>`;
+  h += `<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:6px">
+    <div style="font-size:19px;font-weight:900">予想</div>
+    <div class="sub">自信度 <span style="color:#C2410C;font-size:17px">${"★".repeat(r.conf)}</span><span style="color:#C9C6BC;font-size:17px">${"★".repeat(5-r.conf)}</span></div></div>`;
+  r.ranked.slice(0,5).forEach((x,i) => {
+    h += `<div class="row"><div class="mk" style="color:${MARK_COLOR[x.ai]};font-size:${i===0?32:28}px">${x.ai}</div>${ub(x)}
+      <div style="flex:1;min-width:0"><div class="nm" style="${i===0?"font-size:21px;font-weight:900":""}">${esc(x.name)}</div>
+      <div class="sub">${esc(x.jockey)} ・ ${esc(x.why)}</div></div></div>`;
+  });
+  h += `</div>`;
+  const a = r.ranked;
+  h += `<div class="panel" style="gap:12px"><div style="font-size:19px;font-weight:900">買い目の例</div>
+    <div style="display:flex;align-items:center;gap:12px"><div class="sub" style="width:64px;font-weight:700;font-size:15px">馬連</div><div style="font-size:22px;font-weight:900">${a[0].ban} - ${a[1].ban}・${a[2].ban}・${a[3].ban}</div></div>
+    <div style="display:flex;align-items:center;gap:12px"><div class="sub" style="width:64px;font-weight:700;font-size:15px">ワイド</div><div style="font-size:22px;font-weight:900">${a[0].ban} - ${a[1].ban}</div></div></div>`;
+  h += `<button class="btn dash" onclick="toggleAll()">${showAll?"全頭一覧を閉じる":`全${r.list.length}頭を見る・自分の印をつける`}</button>`;
+  if (showAll) {
+    h += `<div class="panel full"><div class="sub" style="padding-bottom:4px">印の欄をタップするたびに ◎→○→▲→△→×→なし と変わります</div>`;
+    r.list.forEach(x => {
+      const mk = my[x.ban] || "";
+      h += `<button class="row" onclick="cycle(${r.no},${x.ban})"><div class="mk" style="color:${MARK_COLOR[mk]||"#C9C6BC"}">${mk||"－"}</div>${ub(x)}
+        <div style="flex:1;min-width:0"><div class="nm">${esc(x.name)}</div>
+        <div class="sub">${esc(x.jockey)} ${x.kin}kg ・ 指数${x.sp??"なし"}${x.paper?" ・ 新聞"+x.paper:""}${x.ai?" ・ 予想"+x.ai:""}</div></div></button>`;
+    });
+    h += `</div>`;
+  }
+  h += `<div class="note">※予想はスピード指数（6点）・新聞の印（4点）・騎手（1点）を合計した点数の上位5頭です。出走取消や馬体重は反映していないので、直前はオッズ・馬体重ボタンで確認してください。</div>`;
+  return h;
+}
+
+function toggleAll(){ showAll = !showAll; render(); }
+function cycle(no, ban){
+  MY[no] = MY[no] || {};
+  const cur = MY[no][ban] || "";
+  const nxt = MY_CYCLE[(MY_CYCLE.indexOf(cur) + 1) % MY_CYCLE.length];
+  if (nxt === "◎") Object.keys(MY[no]).forEach(k => { if (MY[no][k] === "◎") MY[no][k] = ""; });
+  MY[no][ban] = nxt;
+  saveMy(MY); render();
+}
+
+let lastHash = null;
+function render(){
+  const m = location.hash.match(/^#r(\d+)$/);
+  if (location.hash !== lastHash) { showAll = false; }
+  const y = location.hash === lastHash ? window.scrollY : 0;
+  document.getElementById("app").innerHTML = m ? race(Number(m[1])) : home();
+  window.scrollTo(0, y);
+  lastHash = location.hash;
+}
+window.addEventListener("hashchange", render);
+render();
+loadWx();
+setInterval(render, 15000);          // 時計・カウントダウン: 15秒ごと
+setInterval(loadWx, 10 * 60000);     // 天気: 10分ごと
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { render(); loadWx(); } });
+</script>
+</body>
+</html>
