@@ -26,12 +26,23 @@ OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
 def fetch(params, token):
     url = URL + "?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={"Authorization": "Bearer " + token})
+    retries = 0
     while True:
         try:
             with urllib.request.urlopen(req, timeout=60) as res:
                 return json.loads(res.read().decode("utf-8"))
-        except urllib.error.HTTPError as e:
-            if e.code == 429:
+        except (urllib.error.URLError, TimeoutError) as e:
+            code = getattr(e, "code", None)
+            # X側の一時的な障害(5xx)や通信エラーは、待って最大5回まで再試行
+            if (code is None or code >= 500) and retries < 5:
+                retries += 1
+                wait = 30 * retries
+                print(f"一時的なエラー({code or e})のため {wait} 秒後に再試行します ({retries}/5)")
+                time.sleep(wait)
+                continue
+            if code is None:
+                raise
+            if code == 429:
                 reset = e.headers.get("x-rate-limit-reset")
                 wait = max(int(reset) - int(time.time()), 5) if reset else 60
                 print(f"レート制限のため {wait} 秒待機します...")
