@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#1f2a44">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="カウンター">
+  <title>カウンター</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: #1f2a44;
+      color: #f4f1ea;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    h1 { font-size: 18px; font-weight: 600; letter-spacing: 0.1em; opacity: 0.7; }
+    #count {
+      font-size: clamp(96px, 32vw, 180px);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      transition: transform 0.08s ease;
+    }
+    #count.bump { transform: scale(1.08); }
+    .controls { width: 100%; max-width: 420px; display: grid; gap: 12px; }
+    .row { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
+    button {
+      border: none;
+      border-radius: 20px;
+      font-size: 28px;
+      font-weight: 700;
+      color: #1f2a44;
+      cursor: pointer;
+      transition: transform 0.06s ease, filter 0.06s ease;
+    }
+    button:active { transform: scale(0.96); filter: brightness(0.9); }
+    #minus { background: #c9d2e3; height: 120px; }
+    #plus  { background: #f2b544; height: 120px; font-size: 40px; }
+    #reset {
+      background: transparent;
+      color: #f4f1ea;
+      border: 2px solid rgba(244, 241, 234, 0.35);
+      font-size: 16px;
+      height: 52px;
+    }
+  </style>
+</head>
+<body>
+  <h1>カウンター</h1>
+  <div id="count">0</div>
+  <div class="controls">
+    <div class="row">
+      <button id="minus" aria-label="1減らす">−</button>
+      <button id="plus" aria-label="1増やす">＋</button>
+    </div>
+    <button id="reset">リセット</button>
+  </div>
+
+  <script>
+    const KEY = "counter-value";
+    const countEl = document.getElementById("count");
+    let count = 0;
+
+    // 前回の数を読み込む(保存できない環境でも動くように try/catch)
+    try {
+      const saved = parseInt(localStorage.getItem(KEY), 10);
+      if (!isNaN(saved)) count = saved;
+    } catch (e) {}
+
+    function render() {
+      countEl.textContent = count;
+      countEl.classList.remove("bump");
+      void countEl.offsetWidth; // アニメーションをやり直すため
+      countEl.classList.add("bump");
+      setTimeout(() => countEl.classList.remove("bump"), 80);
+      try { localStorage.setItem(KEY, String(count)); } catch (e) {}
+    }
+
+    function vibrate() {
+      if (navigator.vibrate) navigator.vibrate(10); // Androidのみ軽く振動
+    }
+
+    document.getElementById("plus").addEventListener("click", () => { count++; vibrate(); render(); });
+    document.getElementById("minus").addEventListener("click", () => { count--; vibrate(); render(); });
+    document.getElementById("reset").addEventListener("click", () => {
+      if (count === 0 || confirm("0に戻しますか？")) { count = 0; render(); }
+    });
+
+    countEl.textContent = count;
+  </script>
+</body>
+</html>
